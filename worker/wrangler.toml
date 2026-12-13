@@ -1,0 +1,19 @@
+name = "xmas-party"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# The built frontend (web/dist) is served from this same worker.
+# /room/* (websockets) and /health hit the worker code; everything else is a static file,
+# with unknown paths like /play/ABCD falling back to index.html.
+[assets]
+directory = "../web/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/room/*", "/health"]

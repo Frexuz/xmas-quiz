@@ -1,0 +1,10 @@
+node_modules
+dist
+.wrangler
+.DS_Store
+.env.local
+.taste-skill
+shots
+.vercel
+.claude/skills/
+.claude/settings.local.json

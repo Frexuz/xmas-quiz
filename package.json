@@ -1,0 +1,22 @@
+{
+  "name": "xmas-party",
+  "private": true,
+  "workspaces": [
+    "web",
+    "worker"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n worker,web -c red,green \"npm -w worker run dev\" \"npm -w web run dev\"",
+    "build": "npm -w web run build",
+    "deploy:worker": "npm run deploy",
+    "typecheck": "npm -w worker run typecheck && npm -w web run typecheck",
+    "deploy": "npm -w web run build && npm -w worker run deploy"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
+  }
+}

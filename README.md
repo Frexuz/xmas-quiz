@@ -13,7 +13,7 @@ Christmas party trivia for one TV and a room full of phones. Three Swedish games
 | `worker/` | Cloudflare | One Durable Object per room: game state, timers (alarms), websockets |
 | `shared/` | both | Protocol types and game names. **Answers only live in `worker/src/questions.ts`** so they never reach a phone |
 
-Live at **https://xmas-party.kristian-604.workers.dev**. One worker serves the page and the websockets, so there is nothing to configure.
+Deploys to **https://xmas-party.frexity.workers.dev** (taken down after Christmas 2026; `npm run deploy` brings it back). One worker serves the page and the websockets, so there is nothing to configure.
 
 ## Host controls (on the laptop)
 
@@ -51,6 +51,6 @@ To test with real phones, open the TV page on your LAN IP (e.g. `http://192.168.
 npm run deploy   # builds web/ and deploys the worker + page to Cloudflare
 ```
 
-Prefer Vercel for the page? Set `VITE_WS_URL=wss://xmas-party.kristian-604.workers.dev` in Vercel's env vars; `vercel.json` already builds `web/`.
+Prefer Vercel for the page? Set `VITE_WS_URL=wss://xmas-party.frexity.workers.dev` in Vercel's env vars; `vercel.json` already builds `web/`.
 
 Edit questions in `worker/src/questions.ts` (answers + notes) and `shared/games.ts` (titles, button labels, skins), then run `npm run deploy`.

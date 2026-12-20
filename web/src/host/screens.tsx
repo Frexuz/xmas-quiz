@@ -318,7 +318,10 @@ export function FinalScreen({ s }: { s: PublicState }) {
   }, []);
 
   const [first, second, third] = [ranked[0], ranked[1], ranked[2]];
-  const rest = ranked.slice(3, 9);
+  // full ranking beside the podium: one column, or two (with smaller rows) for a big party
+  const twoCols = ranked.length > 14;
+  const perCol = twoCols ? Math.ceil(ranked.length / 2) : ranked.length;
+  const rowSize = Math.min(1.15, 34 / (perCol * 2.3 + 3));
   const champs = ranked.filter((p) => p.rank === 1);
   const winnerLine = champs.length > 1 ? `${champs.map((p) => p.name).join(' & ')} share the crown!` : first ? `${first.name} wins the Xmas Quiz!` : 'Nobody played 🥲';
   const slot = (p: (typeof ranked)[number] | undefined, place: 1 | 2 | 3, visible: boolean) => (
@@ -353,28 +356,43 @@ export function FinalScreen({ s }: { s: PublicState }) {
       <motion.h1 className="display display--lg final__title" initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
         {step < 3 ? 'And the winners are…' : winnerLine}
       </motion.h1>
-      <div className="podium">
-        {slot(second, 2, step >= 2)}
-        {slot(first, 1, step >= 3)}
-        {slot(third, 3, step >= 1)}
-      </div>
-      <AnimatePresence>
-        {step >= 4 && rest.length > 0 && (
-          <motion.ol className="final__rest" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}>
-            {rest.map((p) => (
-              <li key={p.id}>
-                <span className="final__rank">{p.rank}</span>
-                <Avatar p={p} size="sm" />
-                <span>{p.name}</span>
-                <small>
-                  {p.correct}/{s.asked}
-                </small>
-                <b>{fmt(p.score)}</b>
-              </li>
-            ))}
-          </motion.ol>
+      <div className={cx('final__stage', twoCols && 'final__stage--crowded')}>
+        <div className="podium">
+          {slot(second, 2, step >= 2)}
+          {slot(first, 1, step >= 3)}
+          {slot(third, 3, step >= 1)}
+        </div>
+        {ranked.length > 0 && (
+          <div className={cx('final__ranking', twoCols && 'final__ranking--two')} style={{ fontSize: `${rowSize}rem` }}>
+            <AnimatePresence>
+              {step >= 4 && (
+                <motion.div className="final__ranking-card" initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 20 }}>
+                  <h3 className="final__ranking-title">Final ranking</h3>
+                  <ol className="final__list" style={{ gridTemplateRows: `repeat(${perCol}, auto)` }}>
+                    {ranked.map((p, i) => (
+                      <motion.li
+                        key={p.id}
+                        className={cx('final__row', p.rank <= 3 && `final__row--r${p.rank}`)}
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.25 + i * 0.06, duration: 0.3 }}
+                      >
+                        <span className="final__rank">{p.rank}</span>
+                        <Avatar p={p} size="sm" />
+                        <span className="final__name">{p.name}</span>
+                        <small>
+                          {p.correct}/{s.asked}
+                        </small>
+                        <b>{fmt(p.score)}</b>
+                      </motion.li>
+                    ))}
+                  </ol>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         )}
-      </AnimatePresence>
+      </div>
     </div>
   );
 }
